@@ -38,34 +38,7 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             keys (dict): having private_key and public_key keys
         """
-        keys = {}
-        keys["private_key"] = {}
-        keys["public_key"] = {}
-
-        # picking a prime modulus p
-        p = sympy.randprime(200, 2 ** int(key_size / 2) - 1)
-
-        # picking a prime modulus q
-        q = sympy.randprime(200, 2 ** int(key_size / 2) - 1)
-
-        # modulo
-        n = p * p * q
-
-        # generator
-        g = random.randint(2, n)
-
-        if pow(g, p - 1, p * p) == 1:
-            raise ValueError("Fermat's Little Theorem must be satisfied")
-
-        h = pow(g, n, n)
-
-        keys["public_key"]["n"] = n
-        keys["public_key"]["g"] = g
-        keys["public_key"]["h"] = h
-        keys["private_key"]["p"] = p
-        keys["private_key"]["q"] = q
-
-        return keys
+        pass
 
     def generate_random_key(self) -> int:
         """
@@ -73,8 +46,7 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             random key (int): one time random key for encryption
         """
-        n = self.keys["public_key"]["n"]
-        return random.randint(1, n - 1)
+        pass
 
     def encrypt(self, plaintext: int, random_key: Optional[int] = None) -> int:
         """
@@ -86,22 +58,7 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             ciphertext (int): encrypted message
         """
-
-        g = self.keys["public_key"]["g"]
-        n = self.keys["public_key"]["n"]
-        h = self.keys["public_key"]["h"]
-        r = random_key or self.generate_random_key()
-
-        # having private key is not a must to encrypt but still if you have
-        if self.keys.get("private_key") is not None:
-            p = self.keys["private_key"]["p"]
-            if plaintext > p:
-                plaintext = plaintext % p
-                logger.debug(
-                    f"plaintext must be in scale [0, {p=}] but this is exceeded."
-                    "New plaintext is {plaintext}"
-                )
-        return (pow(g, plaintext, n) * pow(h, r, n)) % n
+        pass
 
     def decrypt(self, ciphertext: int):
         """
@@ -111,12 +68,7 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             plaintext (int): restored message
         """
-        p = self.keys["private_key"]["p"]
-        g = self.keys["public_key"]["g"]
-
-        a = self.lx(pow(ciphertext, p - 1, p * p))
-        b = self.lx(pow(g, p - 1, p * p))
-        return (a * pow(b, -1, p)) % p
+        pass
 
     def add(self, ciphertext1: int, ciphertext2: int) -> int:
         """
@@ -129,8 +81,7 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             ciphertext3 (int): 3rd ciphertext created with OkamotoUchiyama
         """
-        n = self.keys["public_key"]["n"]
-        return (ciphertext1 * ciphertext2) % n
+        pass
 
     def multiply_by_constant(self, ciphertext: int, constant: int) -> int:
         """
@@ -143,14 +94,7 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             ciphertext (int): new ciphertext created with Okamoto-Uchiyama
         """
-        n = self.keys["public_key"]["n"]
-        if constant > self.plaintext_modulo:
-            constant = constant % self.plaintext_modulo
-            logger.debug(
-                f"Okamoto-Uchiyama can encrypt messages [1, {n}]. "
-                f"Seems constant exceeded this limit. New constant is {constant}"
-            )
-        return pow(ciphertext, constant, n)
+        pass
 
     def reencrypt(self, ciphertext: int) -> int:
         """
@@ -160,9 +104,7 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             new ciphertext (int): different ciphertext for same plaintext
         """
-        neutral_element = 0
-        neutral_encrypted = self.encrypt(plaintext=neutral_element)
-        return self.add(ciphertext1=ciphertext, ciphertext2=neutral_encrypted)
+        pass
 
     def lx(self, x: int) -> int:
         """
@@ -172,13 +114,4 @@ class OkamotoUchiyama(Homomorphic):
         Returns:
             lx (int): (x-1) / p
         """
-        p = self.keys["private_key"]["p"]
-        if x % p != 1:
-            raise ValueError(
-                f"Input passed to lx ({x}) must be identical to 1 in modulo {p}"
-            )
-        if math.gcd(x, p * p) != 1:
-            raise ValueError(f"gcd({x}, {p}^2) must be equal to 1")
-        y = (x - 1) // p
-        assert y - int(y) == 0
-        return int(y)
+        pass

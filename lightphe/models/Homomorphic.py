@@ -97,9 +97,4 @@ class Homomorphic(ABC):
         raise ValueError(f"{self.get_algorithm_name()} does not support re-encryption")
 
     def get_algorithm_name(self) -> str:
-        class_name = self.__class__.__name__
-        algorithm_name = getattr(Algorithm, class_name, None)
-        assert isinstance(
-            algorithm_name, str
-        ), f"Algorithm name for {class_name} is not defined"
-        return algorithm_name
+        pass

@@ -59,31 +59,7 @@ class RSA(Homomorphic):
         Returns:
             keys (dict): having private_key and public_key keys
         """
-        keys = {}
-        keys["private_key"] = {}
-        keys["public_key"] = {}
-
-        for _ in range(max_tries):
-            # picking a prime modulus p and q
-            p = sympy.randprime(2 ** (key_size // 2 - 300), 2 ** (key_size // 2) - 1)
-            q = sympy.randprime(2 ** (key_size // 2 - 300), 2 ** (key_size // 2) - 1)
-
-            if p == q:
-                continue
-
-            n = p * q
-            phi = (p - 1) * (q - 1)
-
-            # select public exponent e
-            for _ in range(1000):  # try max 1000 random e
-                e = random.randint(2, phi - 1)
-                if math.gcd(e, phi) == 1:
-                    d = pow(e, -1, phi)
-                    return {
-                        "public_key": {"n": n, "e": e},
-                        "private_key": {"d": d},
-                    }
-        raise ValueError(f"Failed to generate RSA keys after {max_tries} tries")
+        pass
 
     def generate_random_key(self) -> int:
         """
@@ -91,7 +67,7 @@ class RSA(Homomorphic):
         Returns:
             random key (int): one time random key for encryption
         """
-        return random.randint(1, self.keys["public_key"]["n"] - 1)
+        pass
 
     def encrypt(self, plaintext: int) -> int:
         """
@@ -101,23 +77,7 @@ class RSA(Homomorphic):
         Returns:
             ciphertext (int): ciphertext encrypted with RSA
         """
-        n = self.keys["public_key"]["n"]
-
-        if plaintext > n:
-            plaintext = plaintext % n
-            logger.debug(
-                f"RSA can encrypt messages [1, {n}]. "
-                f"Seems you exceeded this limit. New plaintext is {plaintext}"
-            )
-
-        if self.encrypt_with_public is True:
-            e = self.keys["public_key"]["e"]
-            c = pow(plaintext, e, n)
-        else:
-            d = self.keys["private_key"]["d"]
-            c = pow(plaintext, d, n)
-
-        return c
+        pass
 
     def decrypt(self, ciphertext: int) -> int:
         """
@@ -133,20 +93,11 @@ class RSA(Homomorphic):
         Returns:
             plaintext (int): restored message
         """
-        n = self.keys["public_key"]["n"]
-        if self.encrypt_with_public is True:
-            d = self.keys["private_key"]["d"]
-            p = pow(ciphertext, d, n)
-        else:
-            e = self.keys["public_key"]["e"]
-            p = pow(ciphertext, e, n)
-
-        return p
+        pass
 
     def multiply(self, ciphertext1: int, ciphertext2: int) -> int:
         """
         Perform homomorphic multiplication on encrypted data.
         Result of this must be equal to E(m1 * m2)
         """
-        n = self.keys["public_key"]["n"]
-        return (ciphertext1 * ciphertext2) % n
+        pass

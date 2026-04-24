@@ -69,25 +69,7 @@ class EllipticCurveElGamal(Homomorphic):
         Returns:
             keys (dict): having private_key and public_key keys
         """
-        keys = {}
-        keys["private_key"] = {}
-        keys["public_key"] = {}
-
-        # private key
-        ka = random.getrandbits(key_size)
-        logger.debug(
-            f"{key_size} bit private key generated for Elliptic Curve ElGamal."
-        )
-
-        # base point
-
-        # public key
-        Qa = self.ecc.G * ka
-
-        keys["public_key"]["Qa"] = Qa.get_point()
-        keys["private_key"]["ka"] = ka
-
-        return keys
+        pass
 
     def generate_random_key(self) -> int:
         """
@@ -95,8 +77,7 @@ class EllipticCurveElGamal(Homomorphic):
         Returns:
             random key (int): one time random key for encryption
         """
-        # return random.getrandbits(128)
-        return random.getrandbits(self.ecc.n.bit_length())
+        pass
 
     def encrypt(self, plaintext: int, random_key: Optional[int] = None) -> tuple:
         """
@@ -107,19 +88,7 @@ class EllipticCurveElGamal(Homomorphic):
         Returns
             ciphertext (tuple): c1 and c2
         """
-        # public key
-        x, y = self.keys["public_key"]["Qa"]
-        Qa = EllipticCurvePoint(x=x, y=y, curve=self.ecc.curve)
-
-        # random key
-        r = random_key or self.generate_random_key()
-
-        s = self.ecc.G * plaintext
-
-        c1 = self.ecc.G * r
-        c2 = (Qa * r) + s
-
-        return c1.get_point(), c2.get_point()
+        pass
 
     def decrypt(self, ciphertext: tuple) -> int:
         """
@@ -129,23 +98,7 @@ class EllipticCurveElGamal(Homomorphic):
         Returns:
             plaintext (int): restored message
         """
-        # private key
-        ka = self.keys["private_key"]["ka"]
-
-        # c1 and c2 as tuple of integers
-        c1, c2 = ciphertext
-
-        c1 = EllipticCurvePoint(x=c1[0], y=c1[1], curve=self.ecc.curve)
-        c2 = EllipticCurvePoint(x=c2[0], y=c2[1], curve=self.ecc.curve)
-
-        s_prime = (-c1 * ka) + c2
-
-        # s_prime is a point on the elliptic curve
-        # s_prime = k x G
-        # we need to find k from known s_prime and G
-        # this requires to solve ECDLP
-
-        return s_prime / self.ecc.G
+        pass
 
     def add(self, ciphertext1: tuple, ciphertext2: tuple) -> tuple:
         """
@@ -157,19 +110,7 @@ class EllipticCurveElGamal(Homomorphic):
         Returns
             ciphertext (dict): Elliptic Curve ElGamal ciphertext consisting of c1 and c2 keys
         """
-        c1_1, c1_2 = ciphertext1
-        c2_1, c2_2 = ciphertext2
-
-        # cast them to elliptic curve points
-        c1_1 = EllipticCurvePoint(x=c1_1[0], y=c1_1[1], curve=self.ecc.curve)
-        c1_2 = EllipticCurvePoint(x=c1_2[0], y=c1_2[1], curve=self.ecc.curve)
-        c2_1 = EllipticCurvePoint(x=c2_1[0], y=c2_1[1], curve=self.ecc.curve)
-        c2_2 = EllipticCurvePoint(x=c2_2[0], y=c2_2[1], curve=self.ecc.curve)
-
-        a = c1_1 + c2_1
-        b = c1_2 + c2_2
-
-        return a.get_point(), b.get_point()
+        pass
 
     def multiply_by_constant(self, ciphertext: tuple, constant: int) -> tuple:
         """
@@ -182,17 +123,7 @@ class EllipticCurveElGamal(Homomorphic):
         Returns:
             ciphertext (int): new ciphertext created with Elliptic Curve ElGamal
         """
-        # Both P and Q are tuples of integers
-        P, Q = ciphertext
-
-        # cast P and Q to EllipticCurvePoint
-        P = EllipticCurvePoint(x=P[0], y=P[1], curve=self.ecc.curve)
-        Q = EllipticCurvePoint(x=Q[0], y=Q[1], curve=self.ecc.curve)
-
-        P_prime = P * constant
-        Q_prime = Q * constant
-
-        return P_prime.get_point(), Q_prime.get_point()
+        pass
 
     def reencrypt(self, ciphertext: tuple) -> tuple:
         """
@@ -202,16 +133,4 @@ class EllipticCurveElGamal(Homomorphic):
         Returns:
             ciphertext (tuple): new c1 and c2
         """
-        r_prime = self.generate_random_key()
-
-        x, y = self.keys["public_key"]["Qa"]
-        Qa = EllipticCurvePoint(x=x, y=y, curve=self.ecc.curve)
-
-        # c1 and c2 as tuple of integers
-        c1, c2 = ciphertext
-        c1 = EllipticCurvePoint(x=c1[0], y=c1[1], curve=self.ecc.curve)
-        c2 = EllipticCurvePoint(x=c2[0], y=c2[1], curve=self.ecc.curve)
-
-        c1_prime = c1 + r_prime * self.ecc.G
-        c2_prime = c2 + r_prime * Qa
-        return c1_prime.get_point(), c2_prime.get_point()
+        pass

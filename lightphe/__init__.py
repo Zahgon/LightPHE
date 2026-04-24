@@ -152,43 +152,7 @@ class LightPHE:
         Returns
             cryptosystem
         """
-        # build cryptosystem
-        if algorithm_name == Algorithm.RSA:
-            cs = RSA(keys=keys, key_size=key_size, max_tries=max_tries)
-        elif algorithm_name == Algorithm.ElGamal:
-            cs = ElGamal(keys=keys, key_size=key_size)
-        elif algorithm_name == Algorithm.ExponentialElGamal:
-            cs = ElGamal(keys=keys, key_size=key_size, exponential=True)
-        elif algorithm_name == Algorithm.EllipticCurveElGamal:
-            cs = EllipticCurveElGamal(
-                keys=keys, key_size=key_size, form=form, curve=curve
-            )
-        elif algorithm_name == Algorithm.Paillier:
-            cs = Paillier(keys=keys, key_size=key_size)
-        elif algorithm_name == Algorithm.DamgardJurik:
-            cs = DamgardJurik(keys=keys, key_size=key_size)
-        elif algorithm_name == Algorithm.OkamotoUchiyama:
-            cs = OkamotoUchiyama(keys=keys, key_size=key_size)
-        elif algorithm_name == Algorithm.Benaloh:
-            cs = Benaloh(
-                keys=keys,
-                key_size=key_size,
-                plaintext_limit=plaintext_limit,
-                max_tries=max_tries,
-            )
-        elif algorithm_name == Algorithm.NaccacheStern:
-            cs = NaccacheStern(keys=keys, key_size=key_size, max_tries=max_tries)
-        elif algorithm_name == Algorithm.GoldwasserMicali:
-            cs = GoldwasserMicali(keys=keys, key_size=key_size, max_tries=max_tries)
-        elif algorithm_name == Algorithm.SanderYoungYung:
-            cs = SanderYoungYung(
-                keys=keys, key_size=key_size, plaintext_limit=plaintext_limit
-            )
-        elif algorithm_name == Algorithm.BonehGohNissim:
-            cs = BonehGohNissim(keys=keys, key_size=key_size, max_tries=max_tries)
-        else:
-            raise ValueError(f"unimplemented algorithm - {algorithm_name}")
-        return cs
+        pass
 
     def encrypt(
         self, plaintext: Union[int, float, list], silent: bool = False
@@ -201,30 +165,7 @@ class LightPHE:
         Returns
             ciphertext (from lightphe.models.Ciphertext import Ciphertext): encrypted message
         """
-        if self.cs.keys.get("public_key") is None:
-            raise ValueError("You must have public key to perform encryption")
-
-        if isinstance(plaintext, list):
-            # then encrypt tensors
-            return self.__encrypt_tensors(tensor=plaintext, silent=silent)
-
-        ciphertext = self.cs.encrypt(
-            plaintext=phe_utils.normalize_input(
-                value=plaintext, modulo=self.cs.plaintext_modulo
-            )
-        )
-
-        public_keys = self.cs.keys.copy()
-        if public_keys.get("private_key") is not None:
-            del public_keys["private_key"]
-
-        return Ciphertext(
-            algorithm_name=self.algorithm_name,
-            keys=public_keys,
-            value=ciphertext,
-            form=self.form,
-            curve=self.curve,
-        )
+        pass
 
     def decrypt(
         self, ciphertext: Union[Ciphertext, EncryptedTensor]
@@ -236,17 +177,7 @@ class LightPHE:
         Returns:
             plaintext (int): restored message
         """
-        if self.cs.keys.get("private_key") is None:
-            raise ValueError("You must have private key to perform decryption")
-
-        if self.cs.keys.get("public_key") is None:
-            raise ValueError("You must have public key to perform decryption")
-
-        if isinstance(ciphertext, EncryptedTensor):
-            # then this is encrypted tensor
-            return self.__decrypt_tensors(encrypted_tensor=ciphertext)
-
-        return self.cs.decrypt(ciphertext=ciphertext.value)
+        pass
 
     def __encrypt_tensors(self, tensor: list, silent: bool = False) -> EncryptedTensor:
         """
@@ -257,52 +188,7 @@ class LightPHE:
         Returns
             encrypted tensor (list of encrypted tensor object)
         """
-        encrypted_tensor: List[Fraction] = []
-
-        encrypted_zero = self.cs.encrypt(plaintext=0)
-        divisor_encrypted = self.cs.encrypt(plaintext=10**self.precision)
-
-        num_workers = min(len(tensor), 2 * multiprocessing.cpu_count())
-        logger.debug(f"encrypting tensors in {num_workers} parallel")
-
-        with closing(multiprocessing.Pool(num_workers)) as pool:
-            funclist = []
-
-            for m in tensor:
-                f = pool.apply_async(
-                    encrypt_float,
-                    (
-                        m,
-                        divisor_encrypted,
-                        self.cs,
-                        self.precision,
-                        encrypted_zero,
-                    ),
-                )
-                funclist.append(f)
-
-            tic = time.time()
-            encrypted_tensor = []
-            for f in tqdm(
-                funclist,
-                desc="Encrypting tensors",
-                disable=silent,
-            ):
-                result = f.get(timeout=10)
-                encrypted_tensor.append(result)
-
-            toc = time.time()
-            logger.debug(f"encryption took {toc - tic} seconds")
-
-            public_cs = copy.deepcopy(self.cs)
-            if public_cs.keys.get("private_key") is not None:
-                del public_cs.keys["private_key"]
-
-            return EncryptedTensor(
-                fractions=encrypted_tensor,
-                cs=public_cs,
-                precision=self.precision,
-            )
+        pass
 
     def __decrypt_tensors(
         self, encrypted_tensor: EncryptedTensor
@@ -314,22 +200,7 @@ class LightPHE:
         Returns:
             List of plain tensors
         """
-        plain_tensor = []
-        for c in encrypted_tensor.fractions:
-            if isinstance(c, Fraction) is False:
-                raise ValueError("Ciphertext items must be type of Fraction")
-
-            sign = c.sign
-            abs_dividend = self.cs.decrypt(ciphertext=c.abs_dividend)
-            # dividend = self.cs.decrypt(ciphertext=c.dividend)
-
-            # TODO: do I really need encrypted divisor? cannot I store current_precision
-            divisor = self.cs.decrypt(ciphertext=c.divisor)
-
-            m = sign * abs_dividend / divisor
-
-            plain_tensor.append(m)
-        return plain_tensor
+        pass
 
     def regenerate_ciphertext(self, ciphertext: Ciphertext) -> Ciphertext:
         """
@@ -339,13 +210,7 @@ class LightPHE:
         Returns:
             ciphertext (from lightphe.models.Ciphertext import Ciphertext): encrypted message
         """
-        if self.cs.keys.get("public_key") is None:
-            raise ValueError("You must have public key to perform decryption")
-
-        ciphertext_new = self.cs.reencrypt(ciphertext=ciphertext.value)
-        return Ciphertext(
-            algorithm_name=self.algorithm_name, keys=self.cs.keys, value=ciphertext_new
-        )
+        pass
 
     def export_keys(self, target_file: str, public: bool = False) -> None:
         """
@@ -355,24 +220,7 @@ class LightPHE:
             public (bool): set this to True if you will publish this
                 to publicly.
         """
-        keys = self.cs.keys
-        private_key = None
-        if public is True and keys.get("private_key") is not None:
-            private_key = keys["private_key"]
-            del keys["private_key"]
-
-        if public is False:
-            logger.warn(
-                "You did not set public arg to True. So, exported key has private key information."
-                "Do not share this to anyone"
-            )
-
-        with open(target_file, "w", encoding="UTF-8") as file:
-            file.write(json.dumps(keys))
-
-        # restore private key if you dropped
-        if private_key is not None:
-            self.cs.keys["private_key"] = private_key
+        pass
 
     def restore_keys(self, target_file: str) -> dict:
         """
@@ -382,22 +230,7 @@ class LightPHE:
         Returns:
             keys (dict): private public key pair
         """
-        with open(target_file, "r", encoding="UTF-8") as file:
-            dict_str = file.read()
-
-        keys = eval(dict_str)
-        if not isinstance(keys, dict):
-            raise ValueError(
-                f"The content of the file {target_file} does not represent a valid dictionary."
-            )
-
-        if "private_key" in keys.keys():
-            logger.info(f"private-public key pair is restored from {target_file}")
-        elif "public_key" in keys.keys():
-            logger.info(f"public key is restored from {target_file}")
-        else:
-            raise ValueError(f"File {target_file} must have public_key key")
-        return keys
+        pass
 
     def create_ciphertext_obj(self, ciphertext: Union[int, tuple, list]) -> Ciphertext:
         """
@@ -408,9 +241,7 @@ class LightPHE:
         Returns:
             Ciphertext
         """
-        return Ciphertext(
-            algorithm_name=self.algorithm_name, keys=self.cs.keys, value=ciphertext
-        )
+        pass
 
 
 def encrypt_float(
@@ -431,70 +262,4 @@ def encrypt_float(
     Returns:
         result (Fraction): encrypted float value
     """
-    try:
-        if m == 0:
-            # this is very common in VGG-Face embeddings
-            c = Fraction(
-                dividend=encrypted_zero,
-                divisor=divisor_encrypted,
-                abs_dividend=encrypted_zero,
-                sign=1,
-            )
-        elif isinstance(m, int):
-            dividend_encrypted = cs.encrypt(
-                plaintext=(m % cs.plaintext_modulo) * pow(10, precision)
-            )
-            abs_dividend_encrypted = (
-                dividend_encrypted
-                if m > 0
-                else cs.encrypt(
-                    plaintext=(abs(m) % cs.plaintext_modulo) * pow(10, precision)
-                )
-            )
-            # divisor_encrypted = self.cs.encrypt(plaintext=pow(10, self.precision))
-            c = Fraction(
-                dividend=dividend_encrypted,
-                divisor=divisor_encrypted,
-                abs_dividend=abs_dividend_encrypted,
-                sign=1 if m >= 0 else -1,
-            )
-        elif isinstance(m, float):
-            # got `int too large to convert float` while m mod plaintext modulo
-            # when security level is set to 128
-            dividend, _ = phe_utils.fractionize(
-                value=(m % cs.plaintext_modulo if m > cs.plaintext_modulo else m),
-                modulo=cs.plaintext_modulo,
-                precision=precision,
-            )
-            abs_dividend = (
-                dividend
-                if m > 0
-                else phe_utils.fractionize(
-                    value=(
-                        abs(m) % cs.plaintext_modulo
-                        if abs(m) > cs.plaintext_modulo
-                        else abs(m)
-                    ),
-                    modulo=cs.plaintext_modulo,
-                    precision=precision,
-                )[0]
-            )
-            dividend_encrypted = cs.encrypt(plaintext=dividend)
-            abs_dividend_encrypted = (
-                dividend_encrypted if m > 0 else cs.encrypt(plaintext=abs_dividend)
-            )
-            # divisor_encrypted = self.cs.encrypt(plaintext=_divisor)
-            c = Fraction(
-                dividend=dividend_encrypted,
-                divisor=divisor_encrypted,
-                abs_dividend=abs_dividend_encrypted,
-                sign=1 if m >= 0 else -1,
-            )
-        else:
-            raise ValueError(f"unimplemented type - {type(m)}")
-
-        return c
-    except Exception as err:
-        logger.error(f"Exception while running encrypt_float: {str(err)}")
-        logger.error(traceback.format_exc())
-        raise err
+    pass

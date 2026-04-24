@@ -353,37 +353,14 @@ class EncryptedTensor:
 
 def cast_ciphertext(cs: Homomorphic, value: int) -> Ciphertext:
     """Cast an integer value to a Ciphertext object."""
-
-    class_name = cs.__class__.__name__
-    algorithm_name = getattr(Algorithm, class_name, None)
-
-    assert algorithm_name is not None, f"Algorithm name not found for {class_name}"
-
-    return Ciphertext(
-        algorithm_name=algorithm_name,
-        keys=cs.keys,
-        value=value,
-        form=cs.keys.get("form"),
-        curve=cs.keys.get("curve"),
-    )
+    pass
 
 
 def chunkify(lst: list, n: int):
     """Split list into n approximately equal chunks."""
-    avg = len(lst) // n
-    remainder = len(lst) % n
-    chunks = []
-    start = 0
-    for i in range(n):
-        end = start + avg + (1 if i < remainder else 0)
-        chunks.append(lst[start:end])
-        start = end
-    return chunks
+    pass
 
 
 def sum_fractions_chunk(fractions_chunk: list, cs: Homomorphic):
     """Compute the sum of a chunk of fractions in parallel."""
-    result = cast_ciphertext(cs=cs, value=fractions_chunk[0].abs_dividend)
-    for fraction in fractions_chunk[1:]:
-        result += cast_ciphertext(cs=cs, value=fraction.abs_dividend)
-    return result
+    pass

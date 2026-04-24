@@ -62,41 +62,7 @@ class GoldwasserMicali(Homomorphic):
         Returns:
             keys (dict): having private_key and public_key keys
         """
-        for attempt in tqdm(range(max_tries), disable=True):
-            # pick large random primes p and q
-            p = sympy.randprime(2 ** (key_size // 2 - 100), 2 ** (key_size // 2) - 1)
-            q = sympy.randprime(2 ** (key_size // 2 - 100), 2 ** (key_size // 2) - 1)
-
-            # to prevent factorizatin attacks, it is recommended that n should be
-            # several hundred bits or more
-            n = p * q
-
-            # find quadratic non-residue x
-            for _ in range(1000):  # try max 1000 random x
-                x = random.randint(2, n - 1)
-                if math.gcd(x, n) != 1:
-                    continue
-                if jacobi_symbol(x, p) == -1 and jacobi_symbol(x, q) == -1:
-                    break
-            else:
-                # # If no suitable x is found after 1000 tries, discard the current p–q pair and retry
-                continue
-
-            keys = {
-                "public_key": {"n": n, "x": x},
-                "private_key": {"p": p, "q": q},
-            }
-
-            logger.debug(
-                f"Goldwasser-Micali keys generated after {attempt+1} attempts, n bits: {n.bit_length()}"
-            )
-
-            return keys
-
-        raise RuntimeError(
-            f"Failed to generate Goldwasser-Micali keys after {max_tries} attempts."
-            "Please try to rerun."
-        )
+        pass
 
     def generate_random_key(self) -> int:
         """
@@ -104,12 +70,7 @@ class GoldwasserMicali(Homomorphic):
         Returns:
             random key (int): one time random key for encryption
         """
-        n = self.keys["public_key"]["n"]
-        while True:
-            r = random.randint(1, n)
-            if math.gcd(r, n) == 1:
-                break
-        return r
+        pass
 
     def encrypt(self, plaintext: int, random_key: Optional[int] = None) -> List[int]:
         """
@@ -121,30 +82,7 @@ class GoldwasserMicali(Homomorphic):
         Returns:
             ciphertext (int): encrypted message
         """
-        n = self.keys["public_key"]["n"]
-        x = self.keys["public_key"]["x"]
-
-        m_binary = bin(plaintext)[2:]
-
-        # number of bits
-        k = len(m_binary)
-
-        if random_key and len(random_key) != k:
-            raise ValueError(f"Random key must be length of {k}")
-
-        c = []
-        for i in range(0, k):
-            mi = int(m_binary[i])
-
-            if random_key:
-                ri = random_key[i]
-            else:
-                ri = self.generate_random_key()
-
-            ci = (pow(ri, 2, n) * pow(x, mi, n)) % n
-            c.append(ci)
-
-        return c
+        pass
 
     def decrypt(self, ciphertext: List[int]) -> int:
         """
@@ -154,27 +92,7 @@ class GoldwasserMicali(Homomorphic):
         Returns:
             plaintext (int): restored message
         """
-        m_binaries = []
-
-        p = self.keys["private_key"]["p"]
-        q = self.keys["private_key"]["q"]
-
-        for i in ciphertext:
-            xp = i % p
-            xq = i % q
-
-            # reaches int limit for 3072-bit key
-            # if pow(xp, int((p - 1) / 2), p) == 1 and pow(xq, int((q - 1) / 2), q) == 1:
-            if (
-                pow(xp, int((p - 1) // 2), p) == 1
-                and pow(xq, int((q - 1) // 2), q) == 1
-            ):
-                m_binaries.append("0")
-            else:
-                m_binaries.append("1")
-
-        m_binary = "".join(m_binaries)
-        return int(m_binary, 2)
+        pass
 
     def xor(self, ciphertext1: List[int], ciphertext2: List[int]) -> List[int]:
         """
@@ -187,25 +105,7 @@ class GoldwasserMicali(Homomorphic):
         Returns:
             ciphertext3 (list of int): 3rd ciphertext created with Goldwasser-Micali
         """
-        if len(ciphertext1) > len(ciphertext2):
-            ciphertext2 = [self.encrypt(0)[0]] * (
-                len(ciphertext1) - len(ciphertext2)
-            ) + ciphertext2
-        elif len(ciphertext2) > len(ciphertext1):
-            ciphertext1 = [self.encrypt(0)[0]] * (
-                len(ciphertext2) - len(ciphertext1)
-            ) + ciphertext1
-
-        assert len(ciphertext1) == len(ciphertext2)
-
-        ciphertext3 = []
-        for i in range(0, len(ciphertext1)):
-            c1 = ciphertext1[i]
-            c2 = ciphertext2[i]
-
-            ciphertext3.append((c1 * c2) % self.ciphertext_modulo)
-
-        return ciphertext3
+        pass
 
     def reencrypt(self, ciphertext: List[int]) -> List[int]:
         """
@@ -215,12 +115,4 @@ class GoldwasserMicali(Homomorphic):
         Returns:
             ciphertext (int): re-encrypted message
         """
-        n = self.keys["public_key"]["n"]
-
-        c_reencrypted = []
-        for ci in ciphertext:
-            ri = self.generate_random_key()
-            ci_reencrypted = (pow(ri, 2, n) * ci) % n
-            c_reencrypted.append(ci_reencrypted)
-
-        return c_reencrypted
+        pass

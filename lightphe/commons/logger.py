@@ -19,24 +19,19 @@ class Logger:
             self.log_level = logging.INFO
 
     def info(self, message):
-        if self.log_level <= logging.INFO:
-            self.dump_log(message)
+        pass
 
     def debug(self, message):
-        if self.log_level <= logging.DEBUG:
-            self.dump_log(f"🕷️ {message}")
+        pass
 
     def warn(self, message):
-        if self.log_level <= logging.WARNING:
-            self.dump_log(f"⚠️ {message}")
+        pass
 
     def error(self, message):
-        if self.log_level <= logging.ERROR:
-            self.dump_log(f"🔴 {message}")
+        pass
 
     def critical(self, message):
-        if self.log_level <= logging.CRITICAL:
-            self.dump_log(f"💥 {message}")
+        pass
 
     def dump_log(self, message):
-        print(f"{str(datetime.now())[2:-7]} - {message}")
+        pass

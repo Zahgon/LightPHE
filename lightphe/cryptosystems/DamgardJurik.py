@@ -42,26 +42,7 @@ class DamgardJurik(Homomorphic):
         Returns:
             keys (dict): having private_key and public_key keys
         """
-        keys = {}
-        keys["private_key"] = {}
-        keys["public_key"] = {}
-
-        # picking a prime modulus p
-        p = sympy.randprime(200, 2 ** int(key_size / 2) - 1)
-
-        # picking a prime modulus q
-        q = sympy.randprime(200, 2 ** int(key_size / 2) - 1)
-
-        n = p * q
-        phi = (p - 1) * (q - 1)
-        g = 1 + n
-
-        keys["private_key"]["phi"] = phi
-        keys["public_key"]["g"] = g
-        keys["public_key"]["n"] = n
-        keys["public_key"]["s"] = s
-
-        return keys
+        pass
 
     def generate_random_key(self) -> int:
         """
@@ -69,12 +50,7 @@ class DamgardJurik(Homomorphic):
         Returns:
             random key (int): one time random key for encryption
         """
-        n = self.keys["public_key"]["n"]
-        while True:
-            r = random.randint(0, n)
-            if math.gcd(r, n) == 1:
-                break
-        return r
+        pass
 
     def encrypt(self, plaintext: int, random_key: Optional[int] = None) -> int:
         """
@@ -86,18 +62,7 @@ class DamgardJurik(Homomorphic):
         Returns:
             ciphertext (int): encrypted message
         """
-        g = self.keys["public_key"]["g"]
-        n = self.keys["public_key"]["n"]
-        s = self.keys["public_key"]["s"]
-        r = random_key or self.generate_random_key()
-        modulo = pow(n, s + 1)
-
-        # assert math.gcd(r, n) == 1
-        c = (pow(g, plaintext, modulo) * pow(r, n, modulo)) % modulo
-        # c = (pow(g, plaintext, modulo) * pow(r, pow(n, s), modulo)) % modulo
-        if math.gcd(c, modulo) != 1:
-            logger.info(f"WARNING! gcd({c=}, {modulo=}) != 1")
-        return c
+        pass
 
     def decrypt(self, ciphertext: int):
         """
@@ -107,12 +72,7 @@ class DamgardJurik(Homomorphic):
         Returns:
             plaintext (int): restored message
         """
-        phi = self.keys["private_key"]["phi"]
-        n = self.keys["public_key"]["n"]
-        s = self.keys["public_key"]["s"]
-        mu = pow(phi, -1, n)
-        modulo = pow(n, s + 1)
-        return (self.lx(pow(ciphertext, phi, modulo)) * mu) % (n)
+        pass
 
     def add(self, ciphertext1: int, ciphertext2: int) -> int:
         """
@@ -125,10 +85,7 @@ class DamgardJurik(Homomorphic):
         Returns:
             ciphertext3 (int): 3rd ciphertext created with Paillier
         """
-        n = self.keys["public_key"]["n"]
-        s = self.keys["public_key"]["s"]
-        modulo = pow(n, s + 1)
-        return (ciphertext1 * ciphertext2) % modulo
+        pass
 
     def multiply_by_constant(self, ciphertext: int, constant: int) -> int:
         """
@@ -141,14 +98,7 @@ class DamgardJurik(Homomorphic):
         Returns:
             ciphertext (int): new ciphertext created with Damgard-Jurik
         """
-        n = self.keys["public_key"]["n"]
-        if constant > self.plaintext_modulo:
-            constant = constant % self.plaintext_modulo
-            logger.debug(
-                f"Damgard-Jurik can encrypt messages [1, {n}]. "
-                f"Seems constant exceeded this limit. New constant is {constant}"
-            )
-        return pow(ciphertext, constant, self.ciphertext_modulo)
+        pass
 
     def reencrypt(self, ciphertext: int) -> int:
         """
@@ -158,9 +108,7 @@ class DamgardJurik(Homomorphic):
         Returns:
             new ciphertext (int): different ciphertext for same plaintext
         """
-        neutral_element = 0
-        neutral_encrypted = self.encrypt(plaintext=neutral_element)
-        return self.add(ciphertext1=ciphertext, ciphertext2=neutral_encrypted)
+        pass
 
     def lx(self, x: int) -> int:
         """
@@ -170,7 +118,4 @@ class DamgardJurik(Homomorphic):
         Returns:
             lx (int): (x-1) / n
         """
-        n = self.keys["public_key"]["n"]
-        y = (x - 1) // n
-        assert y - int(y) == 0
-        return int(y)
+        pass
